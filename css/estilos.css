@@ -1,0 +1,212 @@
+/*
+ * 80 SMART — Portal público (inicio y contacto).
+ * Usa los mismos colores y la misma tipografía de app.css.
+ */
+@import url('app.css');
+
+.site { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+
+/* ---------- Cabecera ---------- */
+.site-head {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid transparent;
+  transition: border-color 200ms ease;
+}
+.site-head.scrolled { border-bottom-color: var(--border); }
+.site-head .site { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
+.site-brand { display: flex; align-items: center; gap: 10px; color: var(--text); }
+.site-brand:hover { text-decoration: none; }
+.site-brand img { width: 42px; height: 42px; object-fit: contain; }
+.site-brand b { font-size: 17px; font-weight: 850; font-stretch: var(--wide); letter-spacing: -0.01em; }
+.site-nav { display: flex; align-items: center; gap: 4px; }
+.site-nav a:not(.btn) {
+  padding: 8px 12px; border-radius: var(--r-sm); color: var(--text-2); font-weight: 550;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.site-nav a:not(.btn):hover { background: var(--surface-3); color: var(--text); text-decoration: none; }
+.site-nav a[aria-current='page'] { color: var(--text); font-weight: 700; }
+.site-nav .btn { margin-left: 8px; }
+.menu-toggle { display: none; }
+
+/* ---------- Portada ---------- */
+.hero {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 56px; align-items: center; padding: 64px 0 72px;
+}
+.hero h1 {
+  font-size: clamp(40px, 6vw, 76px); font-weight: 850; font-stretch: 116%;
+  line-height: 0.98; letter-spacing: -0.035em; max-width: 12ch;
+}
+.hero .lead { font-size: 18px; line-height: 1.55; color: var(--text-2); max-width: 46ch; margin-top: 22px; }
+.hero .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 32px; }
+.hero .cta .btn { height: 48px; padding: 0 22px; font-size: 15.5px; }
+.hero .cta a:not(.btn) { font-weight: 650; color: var(--text); text-decoration: underline; text-decoration-color: var(--cenefa); text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.hero .cta a:not(.btn):hover { text-decoration-color: var(--text); }
+
+/* ---------- Tiquete de 80 mm ---------- */
+.printer {
+  position: relative; justify-self: center; width: 100%; max-width: 340px;
+}
+.printer-mouth {
+  /* La ranura de la impresora térmica por donde sale el tiquete */
+  position: relative; z-index: 2; height: 22px; border-radius: 11px;
+  background: var(--text); box-shadow: inset 0 -6px 0 rgba(255, 255, 255, 0.08);
+}
+.printer-mouth::after {
+  content: ''; position: absolute; left: 22px; right: 22px; top: 9px; height: 4px; border-radius: 2px; background: #000;
+}
+.paper-clip { position: relative; margin: -11px 16px 0; overflow: hidden; padding-bottom: 18px; }
+.receipt {
+  --receipt-ink: #222;
+  position: relative;
+  background: #fffef9; color: var(--receipt-ink);
+  font: 13px/1.55 ui-monospace, 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  padding: 26px 20px 22px;
+  box-shadow: 0 14px 30px -14px rgba(23, 32, 27, 0.35);
+}
+.receipt::after {
+  /* Borde de corte en zigzag */
+  content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 10px;
+  background:
+    linear-gradient(135deg, #fffef9 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+    linear-gradient(225deg, #fffef9 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+}
+.receipt .r-head { text-align: center; }
+.receipt .r-head b { display: block; font-size: 14px; letter-spacing: 0.06em; }
+.receipt .r-head span { display: block; font-size: 11.5px; color: #666; }
+.receipt hr { border: 0; border-top: 1px dashed #bbb; margin: 12px 0; }
+.receipt .r-line { display: flex; justify-content: space-between; gap: 12px; }
+.receipt .r-line span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.receipt .r-total { font-size: 17px; font-weight: 700; margin-top: 2px; }
+.receipt .r-total b { background: var(--cenefa); padding: 0 4px; margin-right: -4px; }
+.receipt .r-foot { text-align: center; font-size: 11.5px; color: #666; margin-top: 14px; }
+.receipt .r-bar {
+  /* Código de barras del tiquete */
+  height: 34px; margin: 12px auto 0; width: 82%;
+  background: repeating-linear-gradient(90deg, #222 0 2px, transparent 2px 4px, #222 4px 5px, transparent 5px 8px, #222 8px 11px, transparent 11px 12px);
+}
+
+/* Secuencia de impresión: el papel sale de la ranura de arriba hacia abajo, a saltos, como una térmica */
+.printer.printing .receipt { animation: unroll 2400ms steps(24, end) 200ms both; }
+.printer.printing .r-total b { animation: tag-flash 700ms ease both; animation-delay: 1900ms; }
+@keyframes unroll {
+  from { clip-path: inset(0 -40px 100% -40px); }
+  to { clip-path: inset(0 -40px -40px -40px); }
+}
+@keyframes tag-flash { 0% { background: transparent; transform: none; } 40% { background: var(--cenefa); transform: scale(1.08); } 100% { background: var(--cenefa); transform: none; } }
+.r-total b { display: inline-block; }
+
+.reprint {
+  display: flex; align-items: center; gap: 6px; margin: 4px auto 0; padding: 6px 10px;
+  background: none; border: 0; border-radius: var(--r-sm); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.reprint:hover { color: var(--text); background: var(--surface-3); }
+.reprint svg { width: 15px; height: 15px; }
+
+/* ---------- Secciones ---------- */
+.section { padding: 56px 0; border-top: 1px solid var(--border); }
+.section-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 32px; align-items: end; margin-bottom: 32px; }
+.section-head h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 850; font-stretch: var(--wide); line-height: 1.02; letter-spacing: -0.025em; }
+.section-head p { color: var(--text-2); font-size: 16px; max-width: 52ch; }
+
+/* Qué se hace en el sistema: lista de dos columnas, no tarjetas */
+.uses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; margin: 0; }
+.uses > div { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 18px; padding: 18px 0; border-top: 1px solid var(--border); }
+.uses dt { font-weight: 750; font-size: 16px; }
+.uses dd { margin: 0; color: var(--text-2); line-height: 1.55; }
+
+/* Sedes: directorio con el código de cada sede como etiqueta de góndola */
+.sedes { list-style: none; margin: 0; padding: 0; }
+.sedes li {
+  display: grid; grid-template-columns: 116px minmax(0, 1.2fr) minmax(0, 1.4fr) auto; gap: 20px; align-items: center;
+  padding: 16px 12px; border-top: 1px solid var(--border); border-radius: 0;
+  transition: background-color 160ms ease;
+}
+.sedes li:last-child { border-bottom: 1px solid var(--border); }
+.sedes li:hover { background: var(--surface); }
+.sedes .code {
+  justify-self: start; padding: 4px 10px 5px; border-radius: 5px;
+  background: var(--cenefa); color: var(--cenefa-ink);
+  font-size: 22px; font-weight: 800; font-stretch: var(--narrow); letter-spacing: 0.02em; line-height: 1.1;
+  transition: transform 220ms var(--ease-snap);
+}
+.sedes li:hover .code { transform: rotate(-3deg); }
+.sedes .name { font-size: 17px; font-weight: 700; }
+.sedes .city { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.sedes .addr { color: var(--text-2); }
+.sedes .go { font-weight: 650; white-space: nowrap; }
+
+/* Franja de domicilios */
+.delivery {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px; align-items: center;
+  margin: 56px 0 0; padding: 32px 36px; border-radius: 18px;
+  background: var(--primary); color: #fff;
+}
+.delivery h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 850; font-stretch: var(--wide); letter-spacing: -0.02em; line-height: 1.05; }
+.delivery p { color: rgba(255, 255, 255, 0.85); margin-top: 6px; }
+.delivery .phone {
+  display: inline-block; padding: 12px 20px; border-radius: var(--r);
+  background: #fff; color: var(--primary-strong); font-size: 24px; font-weight: 800; font-stretch: var(--narrow);
+  white-space: nowrap; transition: transform 160ms ease;
+}
+.delivery .phone:hover { text-decoration: none; transform: translateY(-2px); }
+
+/* ---------- Pie ---------- */
+.site-foot { margin-top: 64px; padding: 28px 0 36px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
+.site-foot .site { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+.site-foot nav { display: flex; flex-wrap: wrap; gap: 18px; }
+.site-foot a { color: var(--text-2); }
+
+/* ---------- Contacto ---------- */
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; padding: 48px 0 0; align-items: start; }
+.contact h1 { font-size: clamp(36px, 5vw, 58px); font-weight: 850; font-stretch: 116%; line-height: 1; letter-spacing: -0.035em; }
+.contact .lead { font-size: 17px; color: var(--text-2); margin-top: 16px; max-width: 44ch; }
+.lines { margin: 32px 0 0; padding: 0; list-style: none; }
+.lines li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 0; border-top: 1px solid var(--border); }
+.lines li:last-child { border-bottom: 1px solid var(--border); }
+.lines span { color: var(--muted); }
+.lines a { font-size: 22px; font-weight: 750; font-stretch: var(--narrow); color: var(--text); }
+.socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 28px; }
+.form-card h2 { font-size: 22px; font-weight: 800; }
+.form-card .stack { gap: 16px; }
+
+.mensaje-form { font-size: 13.5px; border-radius: var(--r-sm); padding: 0; margin: 0; }
+.mensaje-form.exito { padding: 10px 12px; background: var(--ok-soft); color: var(--ok); animation: rise-in 280ms var(--ease-out) both; }
+.mensaje-form.error { padding: 10px 12px; background: var(--danger-soft); color: var(--danger); animation: nudge 320ms ease; }
+.error-campo { color: var(--danger); font-size: 12.5px; min-height: 0; margin: 0; }
+.error-campo:empty { display: none; }
+
+/* ---------- Pantallas medianas y móviles ---------- */
+@media (max-width: 960px) {
+  .hero { grid-template-columns: 1fr; gap: 40px; padding: 40px 0 56px; }
+  .printer { justify-self: start; }
+  .section-head { grid-template-columns: 1fr; gap: 12px; }
+  .uses { grid-template-columns: 1fr; }
+  .sedes li { grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .sedes .addr { grid-column: 2; grid-row: 2; font-size: 13.5px; margin-top: -12px; }
+  .sedes .go { grid-row: 1 / span 2; grid-column: 3; }
+  .contact { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (max-width: 720px) {
+  .site { padding: 0 18px; }
+  .menu-toggle { display: inline-flex; }
+  .site-nav {
+    position: absolute; top: 68px; left: 0; right: 0;
+    flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 18px 16px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    transform-origin: top; transform: scaleY(0.9); opacity: 0; visibility: hidden;
+    transition: transform 200ms var(--ease-out), opacity 160ms ease, visibility 0s linear 200ms;
+  }
+  .site-nav.abierto { transform: none; opacity: 1; visibility: visible; transition: transform 200ms var(--ease-out), opacity 160ms ease; }
+  .site-nav .btn { margin: 8px 0 0; }
+  .uses > div { grid-template-columns: 1fr; gap: 4px; }
+  .sedes li { grid-template-columns: 1fr auto; gap: 6px 14px; padding: 16px 4px; }
+  .sedes .code { grid-column: 1; }
+  .sedes .name, .sedes .addr { grid-column: 1; grid-row: auto; margin: 0; }
+  .sedes .go { grid-column: 2; grid-row: 1 / span 3; }
+  .delivery { grid-template-columns: 1fr; padding: 26px 22px; }
+}
